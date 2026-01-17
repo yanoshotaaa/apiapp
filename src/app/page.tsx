@@ -1,65 +1,85 @@
+import { getRandomCocktail, getCategories } from "@/lib/api";
 import Image from "next/image";
+import Link from "next/link";
+import SearchBar from "@/components/SearchBar";
+import { t } from "@/lib/i18n";
 
-export default function Home() {
+export default async function Home() {
+  const featuredCocktail = await getRandomCocktail();
+  const categories = await getCategories();
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
+    <div className="space-y-20 pb-20">
+      {/* Search Bar Section */}
+      <section className="mt-8">
+        <SearchBar />
+      </section>
+
+      {/* Hero Section with Random Cocktail */}
+      <section className="relative h-[600px] rounded-[2.5rem] overflow-hidden group shadow-2xl">
+        {featuredCocktail && (
+          <>
             <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
+              src={featuredCocktail.strDrinkThumb}
+              alt={featuredCocktail.strDrink}
+              fill
+              className="object-cover transition-transform duration-1000 group-hover:scale-110"
+              priority
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+            <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/40 to-transparent flex flex-col justify-end p-8 md:p-16">
+              <span className="text-amber-500 font-bold tracking-[0.2em] mb-4 text-sm uppercase">{t("Editor's Choice")}</span>
+              <h1 className="text-6xl md:text-8xl font-bold mb-6 font-display leading-[1.1]">{featuredCocktail.strDrink}</h1>
+              <p className="text-neutral-300 max-w-2xl mb-10 line-clamp-2 text-lg leading-relaxed italic opacity-90">
+                "{featuredCocktail.strInstructions}"
+              </p>
+              <Link
+                href={`/cocktail/${featuredCocktail.idDrink}`}
+                className="bg-amber-500 hover:bg-amber-600 text-black px-10 py-4 rounded-2xl font-bold w-fit transition-all hover-glow text-lg"
+              >
+                {t("View Recipe")}
+              </Link>
+            </div>
+          </>
+        )}
+      </section>
+
+      {/* Categories Section */}
+      <section id="categories" className="scroll-mt-32">
+        <h2 className="text-4xl font-bold mb-12 flex items-center font-display">
+          <span className="w-12 h-1.5 bg-amber-500 mr-6 rounded-full"></span>
+          {t("Categories")}
+        </h2>
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-6">
+          {categories.slice(0, 12).map((cat) => (
+            <Link
+              key={cat.strCategory}
+              href={`/category/${encodeURIComponent(cat.strCategory)}`}
+              className="glass-card p-8 text-center hover:bg-white/5 transition-all hover:-translate-y-2"
+            >
+              <p className="font-semibold text-neutral-200 text-lg">{t(cat.strCategory)}</p>
+            </Link>
+          ))}
         </div>
-      </main>
+      </section>
+
+      {/* Popular Spirits Section */}
+      <section>
+        <h2 className="text-4xl font-bold mb-12 flex items-center font-display">
+          <span className="w-12 h-1.5 bg-amber-500 mr-6 rounded-full"></span>
+          {t("Popular Spirits")}
+        </h2>
+        <div className="flex flex-wrap gap-4">
+          {["Vodka", "Gin", "Rum", "Tequila", "Whisk(e)y"].map((spirit) => (
+            <Link
+              key={spirit}
+              href={`/search?q=${spirit === "Whisk(e)y" ? "Whisky" : spirit}`}
+              className="px-8 py-3 rounded-2xl glass-card border-none hover:bg-amber-500 hover:text-black transition-all font-bold"
+            >
+              {spirit}
+            </Link>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }
